@@ -2,7 +2,7 @@
 
 **English** ｜ [中文](00-新手上路.md)
 
-> **This file is the single entry for someone who just arrived**: read it, run the six commands, and you
+> **This file is the single entry for someone who just arrived**: read it, run the commands below, and you
 > have the minimum context needed to change this project.
 > It deliberately does **not** restate product or implementation detail. It does three things:
 > **what it is in 30 seconds** → **running it in 5 minutes** → **telling you which documents not to read**.
@@ -21,10 +21,16 @@ ArcBlog is a **DID-native, Markdown-first publishing Blocklet written in Arc/AUP
 - **No bundler, no dev server, and the application itself has no runtime dependencies.** The app is written
   in the AUP DSL (`.aup/app.aup`, `.aup/pages/**/*.aup`, `.aup/man/*.yaml`) plus a small set of operational
   Node scripts (`scripts/`).
-- **The product has exactly two main lines**: ① only studio nodes exist, and **aggregation is the agent's
-  job**; ② **discovery is on-chain** — every node stakes its studio NFT to the same factory address, so the
-  staked-asset list of that address *is* the node registry. The economy layer (paid reading, tips, revenue
-  split, settlement, ledger) was **deleted entirely**; do not reintroduce it.
+- **The core is still content publishing plus on-chain discovery**: ① only studio nodes exist, and agents
+  can do the aggregation; ② **discovery is on-chain** — every node stakes its studio NFT to the same
+  factory address, so the staked-asset list of that address *is* the node registry. The repository also
+  carries an optional local `network/` service (the former standalone ArcBlogHub): it reads public posts
+  from other nodes over guest AFS RPC, provides a local theme catalogue/preview/install-intent flow and
+  an opt-in single-merchant TBA invoice prototype. It does not change the core blog and is not a runtime
+  dependency of the AUP application itself.
+- **The core blog has no economy layer** (paid reading, tips, revenue split, settlement and ledger were
+  deleted). The `network/` TBA invoice flow is a separate opt-in prototype, not a core requirement and
+  not a complete payment platform. Do not reintroduce the old economy layer.
 - **Content lives in the instance's AFS space**, manipulated through the `arc` CLI and the `/.actions/write`
   exec inside pages. There is **no database** in the code.
 
@@ -33,8 +39,9 @@ ArcBlog is a **DID-native, Markdown-first publishing Blocklet written in Arc/AUP
 ```bash
 npm install                 # only for the chain scripts (@ocap/*); the app itself needs nothing
 arc dsl validate --json     # gate 1 — issues must be []
-npm test                    # gate 2 — fast tier, ~2 s, 32 suites, never writes an instance
+npm test                    # gate 2 — fast tier, ~2 s, 36 suites, never writes an instance
 npm run gate:docs           # gate 3 — the six documentation volume gates in one command
+npm run network             # optional: built-in Network on 127.0.0.1:4310
 
 npm run build               # only when .aup / blocklet.yaml / world/** changed (= build + secret scrub)
 node scripts/arcblog-deploy.mjs        # deploy to the local instance (build → verify → deploy → RSS → liveness)
@@ -56,7 +63,8 @@ arc service restart -i default && arc blocklet run . -i default   # ⚠️ a dep
 | `.aup/wrapper.aup` + `.aup/locales/*.json` | App chrome and the two-language copy | Locales are **generated** (`arc dsl generate --write`), but `wrapper.*` keys are **hand-maintained** |
 | `world/*.yaml` | AFS record schemas (12) | Authoritative list = [`05/01`](05-开发文档/01-数据模型与存储.md) §1 |
 | `pages/` + `.web/` + `.route/` | The SSR surface and the daemon routes (`/` → AUP, `/p` → Web) | `.web/components/hero-carousel/script.js` is **generated** |
-| `scripts/` | Operator CLIs + tests (32 fast suites) | The fast whitelist is only `FAST_TESTS` in `scripts/run-tests.mjs` |
+| `scripts/` | Operator CLIs + tests (36 fast suites) | The fast whitelist is only `FAST_TESTS` in `scripts/run-tests.mjs` |
+| `network/` | Optional built-in Network HTTP service (content discovery + theme market, migrated from standalone ArcBlogHub) | Defaults to `127.0.0.1:4310` and data in `~/.arcblog/network`; runs apart from the AUP process, reads the theme contract from `../ArcBlog-theme`; see [`network/README.md`](../network/README.md) |
 | Instance AFS | `posts/` (published) · `drafts/` (draft/archived/soft-deleted) · `config/` (settings, admin-only) · `node/` (node facts and projections) | The draft boundary is enforced by **directories**, not by `visible` (the DSL cannot compare `status`) |
 | `seed/settings/arcblog/` | Default appearance settings | The theme bridge drives the whole-page theme from it |
 
@@ -76,6 +84,7 @@ arc service restart -i default && arc blocklet run . -i default   # ⚠️ a dep
 | Requirement ledger | **56 rows**: 47 implemented-pending-verification ｜ 9 platform boundaries ｜ 0 unstarted ｜ 0 in progress | [`06/01`](06-功能开发列表/01-功能台账.md) |
 | Probes | **10/10 concluded** | [`05/07`](05-开发文档/07-未决技术问题与探针计划.md) |
 | Platform boundaries | `B1`–`B25` (capabilities and their degradations) | [`05/02`](05-开发文档/02-平台能力与边界.md) |
+| Built-in Network | Content discovery + theme catalogue/preview/signing intent + opt-in TBA prototype; 11 fast test cases | [`network/README.md`](../network/README.md) |
 | **What a human still has to do** | one list: a login pass, a chain-write approval, pending rulings | [`team/human-checkpoints.md`](team/human-checkpoints.md) |
 
 ## 6. **What not to read** (the most useful section here)

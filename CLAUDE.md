@@ -236,7 +236,21 @@ These are also exposed as `npm run themes:list`, `npm run themes:install`,
 `ArcBlog-theme` is the sibling authoring project (manifest/tokens/CSS + deterministic
 `.tgz`); the built-in `network/` service (migrated from the former ArcBlogHub repository) emits the install intent.
 The prototype accepts CSS-only themes and signed demo install intents (Ed25519, optional pinned
-key); it does not verify a chain payment or a chain-issued licence yet.
+key); the CLI itself does not verify a chain payment or a chain-issued licence.
+
+**Built-in Network (optional local HTTP service)** — the former standalone ArcBlogHub is now in
+`network/`; it is not a `.route` and is not required by the AUP app:
+
+`npm run network` starts `network/src/server.mjs` on `127.0.0.1:4310`; `npm run network:seed`
+imports `../ArcBlog-theme/dist`; `curl -fsS http://127.0.0.1:4310/api/health` checks it.
+
+Data defaults to `~/.arcblog/network` (override with `--data` or `ARCBLOG_NETWORK_DATA_DIR`);
+`ARCBLOG_URL` or `--arcblog-url` registers the first content source. Admin writes use
+`ARCBLOG_NETWORK_ADMIN_TOKEN` + `x-arcblog-network-admin-token`. The TBA single-merchant invoice
+flow is off by default; state/env/key schema names and the old `ARCBLOGHUB_*` names remain readable
+for migration. `network/LICENSE` is MIT (the rest of ArcBlog is Apache-2.0). Full API and limits:
+[`network/README.md`](network/README.md). The proposed Network menu, per-node curation, Node NFT
+reference gate and Theme NFT gate are **not implemented**.
 ```
 
 **Chain environment** (spec §8.1–§8.4 / §9): the node-NFT chain is selected by **environment, never by

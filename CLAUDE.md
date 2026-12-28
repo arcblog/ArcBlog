@@ -84,6 +84,7 @@ node scripts/arcblog-roles.mjs status        # RoleStatus + withheld capabilitie
 node scripts/arcblog-roles.mjs state set --role studio --state staked   # §8.5 lifecycle (operator-declared, fail closed)
 node scripts/arcblog-roles.mjs state set --role studio --state revoking --link-exit  # §8.6: role-exit bookkeeping (hub relations retired 2026-10-01)
 node scripts/arcblog-attribution.mjs keygen --out node.key   # Ed25519 key for content signing (§67)
+node scripts/arcblog-attribution.mjs did --key node.key      # derived did:abt controlled by the Ed25519 key
 node scripts/arcblog-agent.mjs check         # agent policy: read-only, default-closed tools (spec §59-62)
 node scripts/arcblog-agent.mjs run --tool search_posts --query x   # execute a read tool (12 tools: read 8 / write 3 / closed 1)
 node scripts/arcblog-agent.mjs run --tool list_studios            # PRD-AGT-12: discover nodes from the chain registry projection
@@ -99,6 +100,8 @@ node scripts/arcblog-summarize.mjs ask --id s1 --question "why this one" --json 
 node scripts/arcblog-memory.mjs remember|recall|list --session <id>  # PRD-AGT-11 local-first memory (OUTSIDE AFS: <repo>/.arcblog/memory)
 node scripts/arcblog-verify.mjs content --slug x  # §65–§67: content hash + Ed25519 signature check
 node scripts/arcblog-verify.mjs keys         # registered content-signing public keys (never private)
+node scripts/arcblog-export.mjs export --out arcblog-public.export.json  # portable public content bundle (no drafts/config)
+node scripts/arcblog-export.mjs verify --file arcblog-public.export.json  # recompute manifest/content hashes + signatures
 node scripts/arcblog-doctor.mjs              # contract check: resources, space, attribution
 node scripts/arcblog-overview.mjs refresh|show  # the dashboard's KPI projection: counts every collection
                                              # in the DATABASE (/.actions/query + count:true, rows-free —
@@ -213,6 +216,27 @@ node scripts/arcblog-browser-probe.mjs <url> --fresh --screenshot /tmp/x.png
                                              # judgement: a reused profile keeps cookies, and a lingering
                                              # `arc_mode` cookie paints the page white (arc-contracts §70)
 # add `--instance <name>` to target a named Arc instance
+
+**主题生命周期（ArcBlog site theme, theme-host@1）** — 管理员安装主题包，激活写在
+`theme-state/current.json`，主题桥读取后按 `html[data-arcblog-theme]` 应用 CSS 与
+light/dark tokens；主题库本身保持 admin-only，文章/页面/配置不参与安装：
+
+```bash
+node scripts/arcblog-themes.mjs list              # installed versions in the AFS theme library
+node scripts/arcblog-themes.mjs install --package <theme.tgz> --activate
+node scripts/arcblog-themes.mjs install --link '<arcblog://theme/install?...>' --activate
+node scripts/arcblog-themes.mjs install --link '<arcblog://theme/install?...>' --market-key 'ed25519:<id>' --activate
+node scripts/arcblog-themes.mjs use <id>@<version>
+node scripts/arcblog-themes.mjs rollback
+node scripts/arcblog-themes.mjs status
+```
+
+These are also exposed as `npm run themes:list`, `npm run themes:install`,
+`npm run themes:use`, `npm run themes:rollback`, and `npm run themes:status`.
+`ArcBlog-theme` is the sibling authoring project (manifest/tokens/CSS + deterministic
+`.tgz`); `ArcBlogHub` is the sibling local marketplace that emits the install intent.
+The prototype accepts CSS-only themes and signed demo install intents (Ed25519, optional pinned
+key); it does not verify a chain payment or a chain-issued licence yet.
 ```
 
 **Chain environment** (spec §8.1–§8.4 / §9): the node-NFT chain is selected by **environment, never by

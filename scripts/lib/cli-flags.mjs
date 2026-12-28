@@ -49,7 +49,7 @@ export const SCRIPT_FLAGS = {
   // check; anything else must fail closed (a typo'd flag must not silently skip
   // the signal it names).
   "arcblog-anomalies.mjs": ["adapter", "origin"],
-  "arcblog-attribution.mjs": ["help", "out"],
+  "arcblog-attribution.mjs": ["help", "key", "out"],
   "arcblog-audit.mjs": ["action", "actor", "content", "detail", "help", "instance", "json", "mode", "path", "slug"],
   "arcblog-bookmarks.mjs": ["help", "json", "slug", "title", "user"],
   "arcblog-category.mjs": ["action", "by", "description", "from", "help", "id", "instance", "interval", "migrate-to", "name", "slug", "sort", "to", "update"],
@@ -62,6 +62,7 @@ export const SCRIPT_FLAGS = {
   "arcblog-dist-secrets.mjs": ["check", "dir", "dist", "help", "json", "pages", "project"],
   "arcblog-daily-report.mjs": ["args", "instance", "json", "limit"],
   "arcblog-doctor.mjs": ["help", "instance", "json", "record"],
+  "arcblog-export.mjs": ["file", "help", "instance", "json", "out"],
   "arcblog-factory.mjs": ["adapter", "chain-host", "description", "endpoint", "help", "instance", "issuer", "json", "keep-registry", "name", "out", "region", "role", "stake", "token-id", "update"],
   "arcblog-hero-carousel.mjs": ["check"],
   "arcblog-lifecycle.mjs": ["action", "actor", "args", "author-did", "author-name", "body", "body-file", "category", "content", "cover-image", "detail", "help", "if-match", "ifMatch", "instance", "json", "mode", "og-description", "og-image", "og-title", "path", "push", "seo-description", "seo-title", "sign-key", "signer-did", "signer-label", "slug", "summary", "tags", "title", "update", "visibility"],
@@ -79,6 +80,7 @@ export const SCRIPT_FLAGS = {
   "arcblog-summarize.mjs": ["from-registry", "help", "id", "instance", "json", "limit", "llm", "max-collect", "question", "timeout"],
   "arcblog-tags.mjs": ["action", "by", "from", "help", "id", "interval", "to"],
   "arcblog-theme-bridge.mjs": ["check", "help", "json"],
+  "arcblog-themes.mjs": ["activate", "help", "instance", "link", "market-key", "package"],
   "arcblog-visual-check.mjs": ["help", "json", "keep", "origin", "settle", "url"],
   "arcblog-ui-budget.mjs": ["card-bg", "includes", "json", "strict", "write-baseline"],
   "arcblog-overview.mjs": ["json", "record"],

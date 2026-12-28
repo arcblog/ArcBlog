@@ -12,9 +12,12 @@ fields:
 #   /blocklets/arcblog/users/<did>/arcblog/bookmarks/<slug>.json (same directory,
 #                                                                 root AFS view)
 #
-# Authorization comes from the SESSION, not from blocklet.yaml: `/user` is the
-# caller's own projection, so there is no `replicated` collection to declare and
-# nothing to widen. A signed-out caller has no `/user` view at all (404), and a
+# Authorization comes from the SESSION: `/user` is the caller's own projection.
+# There is no `replicated` shared collection to declare. blocklet.yaml does
+# declare a user-scoped `collections.bookmarks` entry (scope
+# /user/arcblog/bookmarks; schema/bookmarks.yaml) so ARC's blocklet check can
+# statically cover the saved page's /.actions/write path; it does not make the
+# bookmarks public. A signed-out caller has no `/user` view at all (404), and a
 # second DID resolves the same AFS path to its own, different directory — see
 # docs/team/requirements/REQ-028-arc-space-integration.md §7.1.
 #

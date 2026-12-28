@@ -1,7 +1,7 @@
 # The gates that a plain GitHub runner CAN run, plus the ones that need the ARC dev environment.
 #
 # Two jobs on purpose (2026-10-13):
-#   * `fast`   — 28 of the 32 fast suites. It skips exactly the four that need the ARC **development
+#   * `fast`   — 29 of the 33 fast suites. It skips exactly the four that need the ARC **development
 #                environment** — the `arc` CLI (`artifact-drift`, `i18n`), a RUNNING instance
 #                (`permissions`), or a BUILT `dist/` (`dist-secrets`) — and the run header names them,
 #                so a green CI never looks like a clean sweep of the whole tier. The list and each
@@ -53,7 +53,7 @@ jobs:
         run: npm ci
       - name: AUP DSL validates with no issues
         run: arc dsl validate --json
-      - name: Fast tier (all 32 suites)
+      - name: Fast tier (all 33 suites)
         run: npm test
       - name: Six document volume gates
         run: npm run gate:docs

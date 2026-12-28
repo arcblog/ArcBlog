@@ -31,12 +31,12 @@ copyright:
   owner: ArcBlog
   year: 2026
 license: Apache-2.0
-homepage: https://github.com/shenxiuqiang/ArcBlog
-documentation: https://github.com/shenxiuqiang/ArcBlog/tree/main/docs
-support: https://github.com/shenxiuqiang/ArcBlog/issues
+homepage: https://github.com/arcblog/ArcBlog
+documentation: https://github.com/arcblog/ArcBlog/tree/main/docs
+support: https://github.com/arcblog/ArcBlog/issues
 repository:
   type: git
-  url: https://github.com/shenxiuqiang/ArcBlog
+  url: https://github.com/arcblog/ArcBlog
 
 # Platform save capability (bookmark + selection note), OFF (2026-10-13).
 #
@@ -131,6 +131,14 @@ collections:
       web: true
       sitemap: true
       llms: [index, full]
+  # Per-reader bookmarks live under the session-scoped /user projection, not
+  # under the shared instance AFS. The declaration covers the page's own
+  # /.actions/write without making bookmarks a public content collection.
+  bookmarks:
+    type: local:bookmarks
+    scope: /user/arcblog/bookmarks
+    indexable:
+      - "**/*.json"
 
 
 # Share-card declaration (2026-10-13). Three layers, all three needed, all three measured:
@@ -186,6 +194,12 @@ networkRead:
     role: guest
   - path: /instance/app/arcblog/page-drafts
     role: admin
+  # Installed theme packages stay admin-only. The browser bridge reads only the
+  # explicit current.json projection below (CSS/tokens for the active theme).
+  - path: /instance/app/arcblog/themes
+    role: admin
+  - path: /instance/app/arcblog/theme-state
+    role: guest
 
 # Collection declarations authorize admin writes from the UI (the compose
 # form's exec `/.actions/write`) to the record directories — plain base-path
@@ -268,3 +282,16 @@ replicated:
     copy: none
     minRole: admin
     readRole: admin
+  # Installed theme versions are immutable content, admin-written; the active
+  # pointer is guest-readable because the theme bridge applies it to every page.
+  # No article, page, or platform-theme data is stored beneath these paths.
+  themes:
+    canonical: instance/app/arcblog/themes/*
+    copy: none
+    minRole: admin
+    readRole: admin
+  theme-state:
+    canonical: instance/app/arcblog/theme-state/*
+    copy: none
+    minRole: admin
+    readRole: guest

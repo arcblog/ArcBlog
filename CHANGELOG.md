@@ -10,6 +10,24 @@ version; the git tag carries the release).
 
 ## [Unreleased]
 
+### Added
+- **DID-bound content signatures and portable public export**: `arcblog-attribution.mjs did` derives
+  the `did:abt` controlled by an Ed25519 key; a `did:abt` signer is rejected unless the key derives
+  that DID, and verification reports `didBinding`. `arcblog-export.mjs export|verify` produces a
+  canonical `arcblog.portable-export.v1` bundle of allowlisted public records with a SHA-256
+  manifest, post contentHash checks and enclosed signatures. It is not ArcSpace/ARCENV1 or a full
+  backup. `blocklet.yaml` now declares the user-scoped bookmarks collection required by
+  `arc blocklet check`.
+- **Installed site-theme prototype (`theme-host@1`)**: `/instance/app/arcblog/themes/<id>/<version>.json`
+  stores an immutable, admin-only CSS/tokens package; `theme-state/current.json` is the explicit
+  guest-readable activation pointer. The existing browser theme bridge applies it under
+  `html[data-arcblog-theme="<id>"]` and restores the platform base when the pointer is absent.
+  `scripts/arcblog-themes.mjs` provides `list`, `install --package|--link`, `use`, `rollback`, and
+  `status`; authoring lives in `../ArcBlog-theme` and the local market in `../ArcBlogHub`.
+- **Signed theme install intents**: `install --link` now verifies the marketplace's Ed25519
+  signature and payload digest before reading a package; `--market-key` pins the expected key id.
+  This is still a demo licence, not a chain purchase credential.
+
 ### Fixed
 - **The platform's "Bookmark / My saves" chrome is gone** (human report: two buttons in the
   bottom-right corner that appeared and then hid on every signed-in page load). A blocklet is treated

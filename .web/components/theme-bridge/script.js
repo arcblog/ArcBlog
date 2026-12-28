@@ -1,8 +1,9 @@
 // theme-bridge: runs inside the hidden SSR iframe (mounted via the AUP `frame`
 // primitive with bridge=true) and makes the HOST document wear the PLATFORM's
-// appearance — the Blocklet Console's Appearance tab is the only appearance
-// authority; this repository offers no theme of its own any more. Design and
-// evidence: `_research/S10-02-站点主题跟随平台主题-方案.md`.
+// appearance as its base palette. Since theme-host@1 it can additionally apply
+// an explicitly activated ArcBlog site theme from theme-state/current.json;
+// installed theme libraries stay admin-only and content is never copied here.
+// Platform appearance evidence: `_research/S10-02-站点主题跟随平台主题-方案.md`.
 //
 // Sources, in the order resolve() uses them:
 //   1. snapshot  — the GUEST-READABLE snapshots the CLI publishes from the daemon's sqlite store
@@ -21,9 +22,12 @@
 //   and does not follow the console.
 //
 // Semantics:
-// - The platform supplies COLOURS and the light/dark mode. The AUP `tone`
-//   (typography / spacing / shadows) has no platform counterpart and stays at
-//   the compiled value — the bridge never touches `data-tone`.
+// - The platform supplies the base COLOURS and the light/dark mode. An installed
+//   site theme may layer tokens and scoped CSS on top at the root; removing it
+//   restores the platform base. The AUP `tone` stays at the compiled value.
+// - The site theme source is the guest-readable `theme-state/current.json`, an
+//   explicit activation pointer written by scripts/arcblog-themes.mjs. The read
+//   only supplies CSS + tokens for the selected theme; it is not a data/file grant.
 // - Only the colour tokens the platform can express are written, as inline
 //   custom properties on the host <html>. `aup-core.css` defines 22 of them in
 //   its `[data-palette=…]` blocks; 4 are pure aliases that follow the other 18
@@ -67,6 +71,9 @@
   var CACHE_TTL = 60000;
   var BOOT_RETRIES = 100;
   var BOOT_DELAY = 30;
+  var THEME_STATE_PATH = '/instance/app/arcblog/theme-state/current.json';
+  var THEME_STATE_V = 1;
+  var SITE_THEME_STYLE_ID = 'arcblog-site-theme-style';
 
   // >>> platform→AUP token map + the service parsers LIVE IN `./theme-map.js` (single source).
   // They are concatenated ahead of this file into `render.js` by scripts/arcblog-theme-bridge.mjs and
@@ -311,6 +318,7 @@
   // any of them its next resolution no longer defines, so a light -> dark switch cannot leave a
   // stale value behind.
   var appliedTokens = [];
+  var appliedThemeTokens = [];
 
   // Synchronously re-apply the last resolved tokens from the host's localStorage. Runs on boot before
   // afs is available, so the correct colours return within a frame of this script executing instead
@@ -460,6 +468,9 @@
       publicName: null,
       publicDescription: null,
       brand: null,
+      // ArcBlog site theme: an admin-activated presentation package. This is not the
+      // platform appearance and never carries article/page data.
+      siteTheme: null,
     };
     var lastRead = 0;
     var refreshTimer = null;
@@ -537,6 +548,52 @@
       return out;
     }
 
+    function themeTokensFor(theme, mode) {
+      var out = {};
+      if (!theme || !theme.tokens) return out;
+      var layers = [theme.tokens.light, mode === 'dark' ? theme.tokens.dark : theme.tokens.light];
+      for (var i = 0; i < layers.length; i++) {
+        var layer = layers[i];
+        if (!layer) continue;
+        for (var name in layer) {
+          if (layer[name]) out[name] = layer[name];
+        }
+      }
+      return out;
+    }
+
+    /**
+     * Site-theme overlay. Platform tokens are the base; an explicitly activated site theme
+     * applies CSS scoped under html[data-arcblog-theme="<id>"] and a small semantic token set.
+     * Both live in the host document; CSS never gets a path to files or AFS data.
+     */
+    function applySiteTheme(p, root, mode, platformTokens) {
+      var theme = state.siteTheme;
+      for (var i = 0; i < appliedThemeTokens.length; i++) root.style.removeProperty(appliedThemeTokens[i]);
+      appliedThemeTokens = [];
+      // Removing a theme token may remove a platform token with the same name. Re-assert the
+      // base layer before applying the new theme (the mode may also have changed).
+      for (var baseName in platformTokens) root.style.setProperty(baseName, platformTokens[baseName]);
+      var style = p.document.getElementById(SITE_THEME_STYLE_ID);
+      if (!theme || typeof theme.css !== 'string' || !theme.css.trim()) {
+        if (style && style.parentNode) style.parentNode.removeChild(style);
+        root.removeAttribute('data-arcblog-theme');
+        return;
+      }
+      if (!style) {
+        style = p.document.createElement('style');
+        style.id = SITE_THEME_STYLE_ID;
+        (p.document.head || root).appendChild(style);
+      }
+      if (style.textContent !== theme.css) style.textContent = theme.css;
+      root.setAttribute('data-arcblog-theme', String(theme.id || 'custom'));
+      var tokens = themeTokensFor(theme, mode);
+      for (var name in tokens) {
+        root.style.setProperty(name, tokens[name]);
+        appliedThemeTokens.push(name);
+      }
+    }
+
     function apply() {
       if (!alive()) return;
       // The runtime may replace the host head on a render; re-assert idempotently.
@@ -557,6 +614,7 @@
           doc.style.setProperty(name, tokens[name]);
           appliedTokens.push(name);
         }
+        applySiteTheme(p, doc, effective, tokens);
         // Mirror the resolved colours so the next navigation's bridge instance can re-apply them
         // synchronously (see applyCached) instead of painting the compiled palette first.
         try {
@@ -623,7 +681,7 @@
      * Nothing here needs a session, and the bridge never writes them.
      */
     function readSnapshots() {
-      return Promise.all([readRecord(SNAPSHOT_PATH), readRecord(SNAPSHOT_BRANDING)]).then(function (res) {
+      return Promise.all([readRecord(SNAPSHOT_PATH), readRecord(SNAPSHOT_BRANDING), readRecord(THEME_STATE_PATH)]).then(function (res) {
         var themeRec = res[0];
         if (themeRec && themeRec.v === SNAPSHOT_V) {
           if (themeRec.theme) {
@@ -643,6 +701,10 @@
         }
         var brandRec = res[1];
         if (brandRec && brandRec.v === BRANDING_V) state.brand = brandRec;
+        var siteThemeRec = res[2];
+        state.siteTheme = siteThemeRec && siteThemeRec.v === THEME_STATE_V && siteThemeRec.theme
+          ? siteThemeRec.theme
+          : null;
         return true;
       });
     }
@@ -723,9 +785,9 @@
     // Live sync when a CLI run republishes a snapshot (e.g. right after a deploy).
     if (typeof afs.subscribe === 'function') {
       try {
-        [SNAPSHOT_PATH, SNAPSHOT_BRANDING].forEach(function (path) {
+        [SNAPSHOT_PATH, SNAPSHOT_BRANDING, THEME_STATE_PATH].forEach(function (path) {
           var unsub = afs.subscribe({ path: path }, function () {
-            refresh(false);
+            refresh(true);
           });
           if (typeof unsub === 'function') unsubs.push(unsub);
         });

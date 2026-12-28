@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { allowedCategorySlugs, validateCategorySlug } from './lib/categories.mjs';
 import { contentHashFor } from './lib/content-hash.mjs';
-import { putSigningKey, signPostContent } from './lib/content-sign.mjs';
+import { putSigningKey, signPostContent, signingKeyDidBinding } from './lib/content-sign.mjs';
 import { FLAG_SYNTAX_NOTE, parseCliArgs } from './lib/cli-flags.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -146,6 +146,14 @@ function applyContentSignature(post, opts, instance) {
     privateKeyPem: pem,
     signerDid: optString(opts['signer-did']) || post.authorDid,
   });
+  const binding = signingKeyDidBinding(publicKeyPem, signature.signerDid);
+  if (binding.applicable && !binding.ok) {
+    fail(
+      'VALIDATION',
+      `signing key controls ${binding.derivedDid || 'no did:abt identity'}, not ${signature.signerDid}; ` +
+        'use that DID as --signer-did/--author-did or a did:key label for unbound legacy signatures',
+    );
+  }
   putSigningKey({ did: signature.signerDid, publicKeyPem, label: optString(opts['signer-label']) }, instance);
   return { ...post, contentSignature: signature };
 }
@@ -534,6 +542,10 @@ Options:
                         config/signing-keys/ so it can be verified later
   --signer-did <did>    DID that owns the signing key (defaults to author-did)
   --signer-label <text> Optional label stored with the registered public key
+
+  did:abt signers are checked against the Ed25519 key: the key must derive the
+  same did:abt address. did:key-style labels remain accepted for local fixtures
+  but are NOT a DID key-ownership proof (the verifier reports not-applicable).
 `);
 }
 

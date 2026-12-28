@@ -25,7 +25,7 @@ npm run build          # one suite (arcblog-dist-secrets) inspects the packaged 
 npm test               # fast tier, ~2 s, never writes the instance
 ```
 
-Working without an ARC install? `node scripts/run-tests.mjs fast --no-dev-env` runs the 28 suites that
+Working without an ARC install? `node scripts/run-tests.mjs fast --no-dev-env` runs the 29 suites that
 need neither the `arc` CLI, nor a running instance, nor a built `dist/` — and it names the four it
 skipped. CI uses exactly that.
 
@@ -80,8 +80,9 @@ such rows; they are the reason this project does not promise what the platform r
   message that says **why**, **what evidence** and **what failed before**. Read a few with
   `git log --oneline | head -20` — matching that register matters more than matching a format.
 - Pull requests: say what changed, paste the gate output, and flag anything you could not verify.
-- Only the maintainer commits to `main`, and `git push`, real chain writes and instance-data deletion
-  always require a human decision (they are the checkpoints in `docs/team/human-checkpoints.md`).
+- Maintainers merge to `main`; contribute through a fork and pull request. `git push`, real chain writes
+  and instance-data deletion always require a human decision (they are the checkpoints in
+  `docs/team/human-checkpoints.md`).
 
 ## Licence
 

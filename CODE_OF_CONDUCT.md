@@ -24,7 +24,7 @@ someone is representing the project.
 ## Enforcement
 
 Report abuse through GitHub: open a **private** report via
-<https://github.com/shenxiuqiang/ArcBlog/security/advisories/new> (it accepts conduct reports too and
+<https://github.com/arcblog/ArcBlog/security/advisories/new> (it accepts conduct reports too and
 keeps them off the public timeline), or contact the maintainer directly through their GitHub profile.
 Maintainers will review and may warn, remove content, or block accounts. Maintainers who do not follow
 this code in good faith may face the same consequences.

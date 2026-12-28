@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 **Please do not open a public issue.** Use GitHub's private advisory flow:
-**Security → Report a vulnerability** (<https://github.com/shenxiuqiang/ArcBlog/security/advisories/new>).
+**Security → Report a vulnerability** (<https://github.com/arcblog/ArcBlog/security/advisories/new>).
 
 Include what you did, what happened, and the smallest reproduction you have. If the issue involves key
 material or an instance you do not own, redact the secret and describe where it came from instead.

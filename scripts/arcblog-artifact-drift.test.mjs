@@ -70,9 +70,11 @@ test('the generated artifacts match their DSL sources (no dry-run drift)', () =>
 /** Run an `arc --json` command from the repo root and parse the JSON payload it prints. */
 function arcJson(args) {
   const res = spawnSync('arc', args, { cwd: REPO, encoding: 'utf8' });
-  const raw = `${res.stdout ?? ''}${res.stderr ?? ''}`;
+  // `arc` may emit structured info/warn logs on stderr; the JSON contract is stdout.
+  // Concatenating both made an otherwise valid JSON answer unparseable.
+  const raw = res.stdout ?? '';
   const start = raw.indexOf('{');
-  assert.ok(start >= 0, `arc ${args.join(' ')} produced no JSON (status ${res.status}): ${raw.slice(0, 300)}`);
+  assert.ok(start >= 0, `arc ${args.join(' ')} produced no JSON on stdout (status ${res.status}): ${raw.slice(0, 300)} ${res.stderr ?? ''}`);
   return JSON.parse(raw.slice(start));
 }
 

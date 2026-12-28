@@ -88,6 +88,7 @@ function commandContent(opts) {
           alg: post.contentSignature.alg,
           signerDid: post.contentSignature.signerDid,
           signedAt: post.contentSignature.signedAt,
+          didBinding: verification.checks.didBinding ?? null,
           verifiedWith: key.source || 'no key',
           valid: verification.ok,
           reason: verification.reason,
@@ -156,6 +157,8 @@ Options:
   --public-key <value>  PEM string or path to a PEM file; defaults to the key
                         registered under config/signing-keys/ for the signer
   --expect-did <did>    Require the signature to be made by this DID
+                         For did:abt signers the signing key is also checked
+                         against the DID; non-did:abt labels are not bound
   --did <did>           Signing DID (key)
   --forget              Remove the registered public key (key rotation)
 `);

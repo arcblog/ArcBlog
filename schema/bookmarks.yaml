@@ -1,0 +1,10 @@
+# Local content schema for the `bookmarks` user-scoped collection.
+# The records are ordinary ArcBlog bookmarks (same fields as world/bookmark.yaml);
+# this schema exists because `arc blocklet check` requires a local schema for
+# `type: local:bookmarks` and to cover the saved-page write path.
+contentType: bookmark
+required: [slug, title, addedAt]
+fields:
+  slug: { type: string, required: true }
+  title: { type: string, required: true }
+  addedAt: { type: string, required: true }

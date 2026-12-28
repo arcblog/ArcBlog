@@ -85,6 +85,7 @@ export const FAST_TESTS = new Set([
   'arcblog-node-nft-transfer',
   'arcblog-page-grants',
   'arcblog-permissions',
+  'arcblog-portable',
   'arcblog-prd-ledger',
   'arcblog-probe-verdicts',
   'arcblog-retired-surfaces',

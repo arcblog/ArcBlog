@@ -9,6 +9,8 @@
 // The signed payload deliberately includes `authorDid` (the authorship claim)
 // and `version` (which revision was signed), so a re-published edit invalidates
 // the old signature instead of silently carrying it forward.
+// If signerDid is a did:abt, the enclosing Ed25519 public key must derive that
+// same account DID; this is a key-ownership check, not a login/credential.
 //
 // Key handling mirrors the Hub-attribution model (§30–§33): a private key is a
 // secret and lives in a local file (0600), never in AFS. The matching **public**
@@ -17,6 +19,7 @@
 // signature still needs their public key out of band (trust on first use).
 
 import { createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
+import { fromPublicKey as walletFromPublicKey } from '@ocap/wallet';
 
 import { INSTANCE_ROOT, ensure, fail, nowIso, readJson, writeJson } from './arc.mjs';
 import { didHash } from './attribution.mjs';
@@ -32,6 +35,36 @@ function str(value) {
 /** Path of the registered public key for a signing DID. */
 export function signingKeyPath(did) {
   return `${SIGNING_KEYS_DIR}/${didHash(did)}.json`;
+}
+
+/**
+ * Derive the ArcBlock did:abt account address from an Ed25519 PEM public key.
+ * This is only a local key-ownership check: Tier-1 style key binding, NOT an
+ * ARC login, delegation, credential or current-key-status proof. Returns ''
+ * when the key is not an Ed25519 public key that the installed SDK can parse.
+ */
+export function didFromSigningPublicKey(publicKeyPem) {
+  try {
+    const key = createPublicKey(publicKeyPem);
+    if (key.asymmetricKeyType !== 'ed25519') return '';
+    const der = key.export({ type: 'spki', format: 'der' });
+    if (der.length < 32) return '';
+    return walletFromPublicKey(der.subarray(-32)).toDid();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Check whether a signer's did:abt claim is cryptographically bound to the
+ * enclosing Ed25519 public key. Other DID methods are left "not applicable":
+ * this helper must not claim to resolve did:key/did:web or current DID state.
+ */
+export function signingKeyDidBinding(publicKeyPem, signerDid) {
+  const did = str(signerDid);
+  if (!did.startsWith('did:abt:')) return { applicable: false, ok: null, derivedDid: '' };
+  const derivedDid = didFromSigningPublicKey(publicKeyPem);
+  return { applicable: true, ok: derivedDid === did, derivedDid };
 }
 
 /**
@@ -82,7 +115,7 @@ export function signPostContent(post, { privateKeyPem, signerDid, now = nowIso()
  * "invalid proof" is a result the caller reports (spec §33/§67).
  */
 export function verifyPostContent(post = {}, { publicKeyPem, expectedSignerDid = '' } = {}) {
-  const checks = { signed: false, signerMatches: null, signatureValid: null };
+  const checks = { signed: false, signerMatches: null, signatureValid: null, didBinding: null };
   const block = post.contentSignature;
   const issues = validateContentSignature(block);
   if (issues.length) return { ok: false, reason: issues.join('; '), checks };
@@ -102,6 +135,15 @@ export function verifyPostContent(post = {}, { publicKeyPem, expectedSignerDid =
     key = createPublicKey(publicKeyPem);
   } catch {
     return { ok: false, reason: 'public key is not a readable PEM public key', checks };
+  }
+  const binding = signingKeyDidBinding(publicKeyPem, block.signerDid);
+  checks.didBinding = binding.applicable ? (binding.ok ? 'verified' : 'mismatch') : 'not-applicable';
+  if (binding.applicable && !binding.ok) {
+    return {
+      ok: false,
+      reason: `public key controls ${binding.derivedDid || 'no did:abt identity'}, not ${block.signerDid}`,
+      checks,
+    };
   }
   let valid = false;
   try {

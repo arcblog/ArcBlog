@@ -1,6 +1,6 @@
 # ArcBlog
 
-[![gates](https://github.com/shenxiuqiang/ArcBlog/actions/workflows/ci.yml/badge.svg)](https://github.com/shenxiuqiang/ArcBlog/actions/workflows/ci.yml)
+[![gates](https://github.com/arcblog/ArcBlog/actions/workflows/ci.yml/badge.svg)](https://github.com/arcblog/ArcBlog/actions/workflows/ci.yml)
 [![licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-informational.svg)](package.json)
 
@@ -31,9 +31,22 @@
 
 ## 2. 怎么跑起来（5 分钟）
 
-**前置**：Node（本机实测 `v24.14.0`，ESM）、`arc` CLI（实测 `2.0.0-beta.50`）、本地 ARC daemon；`--adapter ocap` 才需要 `npm install`（5 个链脚本依赖）。运行环境依据 = [技术选型 §1.2](docs/05-开发文档/03-技术选型与依赖.md)。
+ArcBlog 以三个同级仓库开发。在同一个父目录中：
 
 ```bash
+git clone https://github.com/arcblog/ArcBlog.git
+git clone https://github.com/arcblog/ArcBlog-theme.git
+git clone https://github.com/arcblog/ArcBlogHub.git
+```
+
+主题安装流程会直接读取同级 `../ArcBlog-theme` 的契约。
+
+**前置**：Node（本机实测 `v24.14.0`，ESM）、`arc` CLI（实测 `2.0.0-beta.50`）、本地 ARC daemon；`npm install` 安装链/DID 运营脚本使用的官方 SDK，AUP 应用本身无运行时依赖。运行环境依据 = [技术选型 §1.2](docs/05-开发文档/03-技术选型与依赖.md)。
+
+```bash
+# ⓪ 运营脚本依赖（ArcBlock / O CAP SDK）
+npm install
+
 # ① DSL 主门 —— issues 必须为 []
 arc dsl validate --json
 

@@ -1,6 +1,6 @@
 # ArcBlog
 
-[![gates](https://github.com/shenxiuqiang/ArcBlog/actions/workflows/ci.yml/badge.svg)](https://github.com/shenxiuqiang/ArcBlog/actions/workflows/ci.yml)
+[![gates](https://github.com/arcblog/ArcBlog/actions/workflows/ci.yml/badge.svg)](https://github.com/arcblog/ArcBlog/actions/workflows/ci.yml)
 [![licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-informational.svg)](package.json)
 
@@ -37,11 +37,25 @@
 
 ## 2. Run it (5 minutes)
 
+ArcBlog is developed as three sibling repositories. From a common parent directory:
+
+```bash
+git clone https://github.com/arcblog/ArcBlog.git
+git clone https://github.com/arcblog/ArcBlog-theme.git
+git clone https://github.com/arcblog/ArcBlogHub.git
+```
+
+The theme install flow and ArcBlogHub import/load the sibling `../ArcBlog-theme` contract directly.
+
 **Prerequisites**: Node (measured here on `v24.14.0`, ESM), the `arc` CLI (measured `2.0.0-beta.50`), and
-a local ARC daemon. `npm install` is needed only for `--adapter ocap` (five chain-script dependencies).
+a local ARC daemon. `npm install` installs the official SDKs used by the chain/DID operator scripts;
+the AUP app itself has no runtime dependencies.
 The authority for that environment = [Technology §1.2](docs/05-开发文档/03-技术选型与依赖.md).
 
 ```bash
+# (0) operator-script dependencies (ArcBlock/O CAP SDKs)
+npm install
+
 # (1) the DSL gate — issues must be []
 arc dsl validate --json
 
@@ -68,6 +82,56 @@ node scripts/arcblog-query-posts.mjs published --category technology
 
 > The full command manual = [Build/deploy §6](docs/05-开发文档/04-构建·部署·运行.md); this file does not
 > restate it.
+
+### Site themes (theme-host@1 release candidate)
+
+ArcBlog can install a CSS-only site theme from a deterministic `.tgz` or an ArcBlogHub install link.
+The theme library is admin-only AFS data; activation writes
+`/instance/app/arcblog/theme-state/current.json`. The existing browser bridge reads that explicit
+pointer, scopes the theme with `html[data-arcblog-theme="<id>"]`, and falls back to the platform
+appearance when the pointer is absent. Content, pages, routes, auth and SEO stay with the blog.
+
+```bash
+npm run themes:list
+npm run themes:install -- --package ../ArcBlog-theme/dist/magazine-1.0.2.tgz --activate
+npm run themes:install -- --link '<arcblog://theme/install?...>' --activate
+npm run themes:install -- --link '<arcblog://theme/install?...>' --market-key 'ed25519:<key-id>' --activate
+npm run themes:use -- magazine@1.0.2
+npm run themes:rollback
+npm run themes:status
+```
+
+Append `--instance <name>` to target a named local ARC instance. The sibling projects are
+[ArcBlog-theme](https://github.com/arcblog/ArcBlog-theme) (authoring, validation, deterministic
+packages and reference themes) and [ArcBlogHub](https://github.com/arcblog/ArcBlogHub) (marketplace,
+preview, content discovery, demo order and signed install intent).
+The CLI verifies the marketplace Ed25519 signature and can pin its key with `--market-key`; it does
+not yet verify a chain-purchase credential. `login` is visual emphasis only and does not change
+authentication or content access.
+
+### Portable public export and DID-bound signatures
+
+The public blog can leave the node as one verifiable JSON bundle:
+
+```bash
+node scripts/arcblog-export.mjs export --out ./arcblog-public.export.json
+node scripts/arcblog-export.mjs verify --file ./arcblog-public.export.json
+```
+
+`arcblog.portable-export.v1` contains only allowlisted public records (published posts, online pages,
+categories, heroes, public node projections and the public theme pointer), their canonical SHA-256
+manifest, published-post `contentHash` checks and enclosed Ed25519 content signatures/public keys.
+It deliberately excludes drafts, config, agent grants, media indexes, settings, theme packages and
+key material. Verification works without the live node. This is a portable integrity bundle—**not**
+ArcSpace, ARCENV1, Proof-Only anchoring, encryption, or a complete restorable backup; included
+keys are copied public keys (TOFU), so compare the manifest root out of band if authenticity matters.
+
+For content signatures, `arcblog-attribution.mjs did --key <pem>` derives the `did:abt` address owned
+by an Ed25519 key. Publishing with a `did:abt` signer now fails closed unless the signing key derives
+that same DID; `arcblog-verify.mjs content` reports `didBinding: verified|mismatch|not-applicable`.
+Legacy `did:key:` labels are still accepted but are **not** a key-ownership proof (this is not a
+DID Connect login, credential or delegation). Existing content hashes/signatures keep their
+original format.
 
 ---
 

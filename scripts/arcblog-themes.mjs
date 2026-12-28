@@ -20,6 +20,7 @@ const PREVIOUS = `${STATE_ROOT}/previous.json`;
 const INSTALLED_SCHEMA = 'arcblog.installed-theme.v1';
 const STATE_SCHEMA = 1;
 const INSTALL_INTENT_SCHEMA = 'arcblog.theme-install-intent.v1';
+const MARKET_KEY_SCHEMAS = new Set(['arcblog.network.signing-key.v1', 'arcbloghub.signing-key.v1']);
 
 function now() {
   return new Date().toISOString();
@@ -107,7 +108,7 @@ async function fetchChecked(url, as = 'buffer') {
 }
 
 function verifyIntentSignature(intent, keyInfo, expectedKeyId) {
-  if (!keyInfo || keyInfo.schema !== 'arcbloghub.signing-key.v1' || keyInfo.algorithm !== 'Ed25519') {
+  if (!keyInfo || !MARKET_KEY_SCHEMAS.has(keyInfo.schema) || keyInfo.algorithm !== 'Ed25519') {
     fail('VALIDATION', 'marketplace signing key metadata is missing or unsupported');
   }
   const expectedFingerprint = `ed25519:${sha256(Buffer.from(String(keyInfo.publicKeyPem || ''))).slice(0, 32)}`;

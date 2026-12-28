@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ArcBlog Network — a local-first theme marketplace for ArcBlog.">
+  <title>ArcBlog Network · 主题市场</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#catalog">跳到主题目录</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="ArcBlog Network 首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>ArcBlog</span> <span class="brand-tail">Network</span>
+    </a>
+    <nav aria-label="主要操作">
+      <a href="#stories">内容</a>
+      <a href="#catalog">主题目录</a>
+      <button class="nav-button" id="open-upload" type="button">上架主题</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Theme marketplace + content discovery · self-hosted release candidate</p>
+      <h1>同一份内容，<em>不止一种</em>阅读方式。</h1>
+      <p class="hero-copy">ArcBlog Network 让主题作者发布可验证的站点主题包，让 ArcBlog 管理员购买、安装并选择自己的版面。<br>也让独立博客的公开文章被看见，再把读者送回作者自己的站点。</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#catalog">浏览主题</a>
+        <button class="button quiet" id="hero-upload" type="button">把我的主题放上架 →</button>
+      </div>
+      <div class="hero-orbit" aria-hidden="true">
+        <span class="orbit-label">theme</span><span class="orbit-ring"></span>
+        <span class="orbit-note">tokens · layout · identity</span>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="市场流程">
+      <div><b>01</b><span>作者打包<br><small>manifest + CSS + tokens</small></span></div>
+      <div><b>02</b><span>市场发布<br><small>预览、定价、生成安装意图</small></span></div>
+      <div><b>03</b><span>ArcBlog 激活<br><small>本地校验 · 随时回滚</small></span></div>
+    </section>
+
+    <section class="stories-section" id="stories" aria-labelledby="stories-title">
+      <div class="section-heading stories-heading">
+        <div>
+          <p class="eyebrow">Public content · discovered through AFS</p>
+          <h2 id="stories-title">来自独立博客的新文章</h2>
+        </div>
+        <div class="heading-actions">
+          <button class="button quiet small" id="refresh-content" type="button">刷新内容</button>
+          <button class="button quiet small" id="open-source" type="button">接入 ArcBlog</button>
+        </div>
+      </div>
+      <p class="stories-intro">Network 以访客身份读取每个 ArcBlog 的公开 AFS collection；只展示标题和摘要，点击后回到作者自己的节点阅读全文。</p>
+      <div class="source-band" id="source-band" aria-label="内容源状态"></div>
+      <div class="story-grid" id="story-grid"></div>
+      <p class="empty-state" id="story-empty" hidden>还没有接入内容源。点击「接入 ArcBlog」，填入一个公开的 ArcBlog 地址。</p>
+      <details class="route-note">
+        <summary>Network 是怎么读到这些文章的？</summary>
+        <p><code>POST /api/afs/rpc</code> · <code>blocklet: arcblog</code> · 路径 <code>/instance/app/arcblog/posts</code>。这是 ArcBlog 在 <code>networkRead</code> 中声明为 <code>guest</code> 的路径。草稿、配置和已安装主题不在这个读面上；Network 不复制全文，也不持有节点密钥。</p>
+      </details>
+    </section>
+
+    <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Curated for ArcBlog</p>
+          <h2 id="catalog-title">给博客换一件衣服</h2>
+        </div>
+        <p class="catalog-note" id="catalog-note">正在加载主题…</p>
+      </div>
+      <div class="theme-grid" id="theme-grid"></div>
+      <p class="empty-state" id="empty-state" hidden>还没有主题。先把 ArcBlog-theme 构建好的 .tgz 上传到这里。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>ArcBlog Network</strong> · self-hosted release candidate · demo checkout only.</p>
+    <p>购买按钮生成 demo 订单与签名安装意图；真实的 DID / 支付凭证 / Blocklet Store 集成仍是上线前门槛。</p>
+  </footer>
+
+  <dialog class="dialog preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="dialog-top">
+      <div><p class="eyebrow">Live preview</p><h2 id="preview-title">主题预览</h2></div>
+      <button class="icon-button" type="button" data-close="preview-dialog" aria-label="关闭预览">×</button>
+    </div>
+    <iframe id="preview-frame" title="主题预览" loading="lazy"></iframe>
+    <p class="dialog-foot">这是主题作者提供的静态样例页，不是你的博客内容。安装后 ArcBlog 才用真实内容渲染主题。</p>
+  </dialog>
+
+  <dialog class="dialog buy-dialog" id="buy-dialog" aria-labelledby="buy-title">
+    <div class="dialog-top">
+      <div><p class="eyebrow">Install intent</p><h2 id="buy-title">安装这个主题</h2></div>
+      <button class="icon-button" type="button" data-close="buy-dialog" aria-label="关闭购买面板">×</button>
+    </div>
+    <div id="buy-step">
+      <div class="selected-theme" id="buy-theme"></div>
+      <label class="field-label" for="buyer-did">你的 DID</label>
+      <input id="buyer-did" class="field" value="did:key:zDemoBuyer" autocomplete="off" spellcheck="false">
+      <p class="field-help">原型只记录这个 DID；不会签名，也不会验证链上凭证。正式版应使用 DID Connect。</p>
+      <div id="payer-address-field" hidden>
+        <label class="field-label" for="payer-address">付款钱包地址</label>
+        <input id="payer-address" class="field" autocomplete="off" spellcheck="false" placeholder="z...">
+        <p class="field-help">创建付款单时绑定。链上交易的 sender 必须等于这个地址，否则付款不会被接受。</p>
+      </div>
+      <button class="button primary full" id="buy-submit" type="button">确认购买并生成安装链接</button>
+    </div>
+    <div id="payment-step" hidden>
+      <div class="selected-theme" id="payment-theme"></div>
+      <div class="payment-grid">
+        <div><span>应付金额</span><strong id="payment-amount"></strong></div>
+        <div><span>网络</span><strong id="payment-network"></strong></div>
+        <div><span>代币 ID</span><code id="payment-token"></code></div>
+        <div><span>收款地址</span><code id="payment-receiver"></code></div>
+      </div>
+      <p class="dialog-copy">请用上面的付款钱包，在所选网络发起一笔 <strong>TransferV2</strong> 代币转账，把应付金额发送到收款地址。请预留网络手续费。</p>
+      <p class="field-help">付款单 <code id="payment-invoice-id"></code> · 有效期至 <time id="payment-expires"></time>。过期后不要付款，应重新创建付款单。</p>
+      <label class="field-label" for="payment-txhash">链上交易哈希</label>
+      <input class="field" id="payment-txhash" autocomplete="off" spellcheck="false" placeholder="64 位十六进制交易哈希">
+      <p class="field-help">Network 会用只读 getTx 核对发送方、收款方、代币、金额和时间；不会代你签名或发送交易。验证成功后才签发安装意图。</p>
+      <div class="inline-actions">
+        <button class="button primary small" id="payment-confirm" type="button">验证付款并生成安装链接</button>
+        <button class="button quiet small" id="payment-back" type="button">返回修改</button>
+      </div>
+    </div>
+    <div id="install-step" hidden>
+      <div class="success-mark" aria-hidden="true">✓</div>
+      <h3>安装意图已生成</h3>
+      <p class="dialog-copy" id="install-summary"></p>
+      <label class="field-label" for="install-link">安装链接</label>
+      <textarea class="field code-field" id="install-link" rows="3" readonly></textarea>
+      <div class="inline-actions">
+        <button class="button quiet small" type="button" id="copy-link">复制链接</button>
+        <a class="button quiet small" id="install-page-link" href="#" target="_blank" rel="noopener">打开安装说明 ↗</a>
+      </div>
+      <p class="field-label">在 ArcBlog 所在机器执行</p>
+      <pre class="command" id="install-command"></pre>
+      <div class="inline-actions">
+        <button class="button quiet small" type="button" id="copy-command">复制命令</button>
+        <a class="button quiet small" id="open-arcblog" href="#" target="_blank" rel="noopener">打开 ArcBlog ↗</a>
+      </div>
+      <p class="fine-print">链接是本地 demo 意图，不会把节点凭据交给市场。当前原型由 ArcBlog CLI 消费；浏览器自定义协议处理器尚未注册。</p>
+    </div>
+  </dialog>
+
+  <dialog class="dialog upload-dialog" id="upload-dialog" aria-labelledby="upload-title">
+    <div class="dialog-top">
+      <div><p class="eyebrow">For theme authors</p><h2 id="upload-title">上架一个主题</h2></div>
+      <button class="icon-button" type="button" data-close="upload-dialog" aria-label="关闭上架面板">×</button>
+    </div>
+    <form id="upload-form">
+      <label class="field-label" for="theme-file">主题包（由 ArcBlog-theme build 生成的 .tgz）</label>
+      <input class="field file-field" id="theme-file" name="file" type="file" accept=".tgz,.tar.gz,application/gzip" required>
+      <p class="field-help">市场只接受 arcblog.theme.v1：manifest、tokens、CSS、静态预览。不会执行脚本。</p>
+      <div class="field-pair">
+        <div>
+          <label class="field-label" for="theme-price">演示售价（DEMO_CREDIT）</label>
+          <input class="field" id="theme-price" name="price" type="number" min="0" max="1000000" step="1" value="19" required>
+        </div>
+        <div>
+          <label class="field-label" for="theme-seller">作者/卖家显示名</label>
+          <input class="field" id="theme-seller" name="seller" type="text" maxlength="120" placeholder="ArcBlog Theme Lab">
+        </div>
+      </div>
+      <label class="field-label" for="upload-admin-token">管理令牌（Network 设置了 ARCBLOG_NETWORK_ADMIN_TOKEN 时必填）</label>
+      <input class="field" id="upload-admin-token" name="adminToken" type="password" autocomplete="off" placeholder="本地演示模式可留空">
+      <button class="button primary full" id="upload-submit" type="submit">校验并发布到市场</button>
+      <p class="fine-print">本地原型的市场没有账号鉴权；任何人都可以向这个本地端口上传。不要把它暴露到公网。</p>
+    </form>
+  </dialog>
+
+  <dialog class="dialog source-dialog" id="source-dialog" aria-labelledby="source-title">
+    <div class="dialog-top">
+      <div><p class="eyebrow">Content discovery</p><h2 id="source-title">接入一个 ArcBlog</h2></div>
+      <button class="icon-button" type="button" data-close="source-dialog" aria-label="关闭接入内容源面板">×</button>
+    </div>
+    <form id="source-form">
+      <div class="field-pair">
+        <div>
+          <label class="field-label" for="source-label">显示名称</label>
+          <input class="field" id="source-label" type="text" maxlength="80" placeholder="我的 ArcBlog" required>
+        </div>
+        <div>
+          <label class="field-label" for="source-id">来源 ID</label>
+          <input class="field" id="source-id" type="text" maxlength="40" value="local-arcblog" pattern="[a-z][a-z0-9-]{1,39}" required>
+        </div>
+      </div>
+      <label class="field-label" for="source-url">ArcBlog 地址</label>
+      <input class="field" id="source-url" type="url" value="http://arcblog.localhost:4939" placeholder="https://my-blog.example" required>
+      <p class="field-help">用于 AFS RPC 的地址；可以是节点内部地址。</p>
+      <label class="field-label" for="source-public-url">公开文章链接 URL（可选）</label>
+      <input class="field" id="source-public-url" type="url" placeholder="留空则同上；按 Host 路由的 Blocklet 请填公开域名">
+      <div class="field-pair">
+        <div>
+        <label class="field-label" for="source-blocklet">Blocklet id</label>
+          <input class="field" id="source-blocklet" type="text" maxlength="40" value="arcblog" pattern="[a-z][a-z0-9-]{1,40}" required>
+        </div>
+        <div class="form-note"><strong>只读验证</strong><span>Network 先以 guest 读公开文章；读不到就不会保存。</span></div>
+      </div>
+      <label class="field-label" for="source-admin-token">管理令牌（Network 设置了 ARCBLOG_NETWORK_ADMIN_TOKEN 时必填）</label>
+      <input class="field" id="source-admin-token" name="adminToken" type="password" autocomplete="off" placeholder="本地演示模式可留空">
+      <button class="button primary full" id="source-submit" type="submit">验证 AFS 并接入</button>
+      <p class="fine-print">需要对方的 ArcBlog 已把 <code>/instance/app/arcblog/posts</code> 声明为 guest-readable。Network 绝不向来源节点写入。</p>
+    </form>
+    <div class="source-manager">
+      <h3>已接入的内容源</h3>
+      <div id="source-list"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

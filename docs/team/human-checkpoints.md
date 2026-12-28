@@ -191,7 +191,7 @@ arc space repair --folder /Users/shenxiuqiang/.afs/spaces/z3i16G9KhrGB593snxcCBz
 - **仅剩 `P-3` + `U8`**（同一次链写批准即可一并收口，C2）
 - **ENG 台账**：见 [`docs/06-功能开发列表/02`](../06-功能开发列表/02-工程与工具功能点.md)（含 `ENG-06` 转让接线：mock 端到端已验、真链待 C2）——**不在此处写死条数**
 - **缺陷台账**：见 [`docs/06-功能开发列表/03`](../06-功能开发列表/03-缺陷与待修.md)（**不在此处写死条数**）；仍待人处理的：`DEF-20`（B 段）、`DEF-25`/`DEF-26` 部分 + `DEF-27`（E 段）、`DEF-30`（D 段）、`DEF-32`（A 段）
-- **每轮门全绿**：`arc dsl validate` `issues:[]` + `npm test` 快层（`FAST_TESTS` 项数 = **33**、~1.5s）+ 六个文档卷门
+- **每轮门全绿**：`arc dsl validate` `issues:[]` + `npm test` 快层（`FAST_TESTS` 项数 = **36**、~1.5s）+ 六个文档卷门
 
 ---
 

@@ -31,15 +31,14 @@
 
 ## 2. 怎么跑起来（5 分钟）
 
-ArcBlog 以三个同级仓库开发。在同一个父目录中：
+ArcBlog 与一个同级仓库 ArcBlog-theme 一起开发。原 ArcBlogHub 项目现已迁入本仓库的 [`network/`](network/README.md) 子系统。在同一个父目录中：
 
 ```bash
 git clone https://github.com/arcblog/ArcBlog.git
 git clone https://github.com/arcblog/ArcBlog-theme.git
-git clone https://github.com/arcblog/ArcBlogHub.git
 ```
 
-主题安装流程会直接读取同级 `../ArcBlog-theme` 的契约。
+主题安装流程和内置 Network 会直接读取同级 `../ArcBlog-theme` 的契约。
 
 **前置**：Node（本机实测 `v24.14.0`，ESM）、`arc` CLI（实测 `2.0.0-beta.50`）、本地 ARC daemon；`npm install` 安装链/DID 运营脚本使用的官方 SDK，AUP 应用本身无运行时依赖。运行环境依据 = [技术选型 §1.2](docs/05-开发文档/03-技术选型与依赖.md)。
 
@@ -72,6 +71,20 @@ node scripts/arcblog-query-posts.mjs published --category technology
 | 查一个错误码 | — | [错误码索引](docs/08-其他/05-错误码索引.md) |
 
 > 完整命令手册 = [构建·部署·运行 §6](docs/05-开发文档/04-构建·部署·运行.md)；**本文件不复述**其正文。
+
+### 内置 Network：内容聚合与主题市场
+
+原先独立发布的 ArcBlogHub 已迁入本仓库的 [`network/`](network/README.md)，成为 ArcBlog 节点可自带的内容发现与主题市场服务：它通过 guest AFS RPC 读取其它 ArcBlog 的公开文章，展示主题目录与预览，签发 Ed25519 安装意图，并支持显式开启的单商户 TBA 付款单。
+
+```bash
+cd ../ArcBlog-theme && node bin/arcblog-theme.mjs build
+cd ../ArcBlog
+npm install
+npm run network:seed     # 可选：从刚构建的兄弟主题仓导入默认主题
+npm run network          # http://127.0.0.1:4310
+```
+
+状态数据默认在 `~/.arcblog/network`，可用 `ARCBLOG_NETWORK_DATA_DIR` 或 `--data` 改。写内容源/主题时用 `ARCBLOG_NETWORK_ADMIN_TOKEN`（生产环境必须设置）；TBA 支付默认关闭，`ARCBLOG_URL` 可登记第一个本机内容源。完整 API、配置和边界见 [`network/README.md`](network/README.md)。这是一个本地 release-candidate HTTP 服务，默认只听 loopback，并与 AUP 进程分开运行。
 
 ---
 
@@ -108,6 +121,7 @@ docs/team/         工作台（阶段日志 + 审查/核验记录，不是产品
 | 读 / 写权限 | [`blocklet.yaml`](blocklet.yaml) 的 `replicated`（**只有它是权威门**；`networkRead` 只是前缀放行） | 同上 + `npm run build` |
 | 公开面 SSR / 主题 | `pages/**`、`.web/**`（**Web Device 拿不到 AFS**） | 同上 |
 | CLI / 运维脚本 | `scripts/**`（新增测试**默认算 live**，除非列进 `FAST_TESTS`） | `npm test` + 定向单跑见下 |
+| 内置 Network（内容发现 + 主题市场） | `network/**` 与 `scripts/arcblog-network-*.test.mjs` | `npm test`；本地运行 `npm run network` |
 | 链适配 | `scripts/lib/chain.mjs`（`mock`/`ocap`） | 定向单跑 + 人类批准（资金/链） |
 | 文档 | `docs/0X-*/**` | 按[总纲](docs/README.md) |
 
@@ -137,6 +151,7 @@ pages/          SSR 页面定义（/p/en/…，由 .route/web 渲染）
 .route/         daemon 路由挂载：/ → AUP，/p → SSR
 agents/         Agent Access 声明（运行时提供 /mcp、/p/llms.txt）
 scripts/        运维 Node CLI + node:test 套件（快层白名单 = run-tests.mjs 的 FAST_TESTS）
+network/        内置内容发现 + 主题市场 HTTP 服务、UI 与测试（原 ArcBlogHub 迁入）
 seed/           默认设置记录（tone / palette / theme）
 dist/           构建产物（由 npm run build 刷新；**裸 arc blocklet build 会把密钥带进 dist/**）
 ```
@@ -157,7 +172,7 @@ dist/           构建产物（由 npm run build 刷新；**裸 arc blocklet bui
 
 ## 7. 许可与贡献
 
-- **许可**：[Apache License 2.0](LICENSE)（附 [NOTICE](NOTICE) 与第三方归属 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)）。上游平台（ARC daemon / AFS / AUP / 链 SDK）属 ArcBlock，按其自身条款。
+- **许可**：[Apache License 2.0](LICENSE)（附 [NOTICE](NOTICE) 与第三方归属 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)）。迁入的 `network/` 子树保留上游 MIT 许可（[`network/LICENSE`](network/LICENSE)）。上游平台（ARC daemon / AFS / AUP / 链 SDK）属 ArcBlock，按其自身条款。
 - **贡献**：先读 [`CONTRIBUTING.md`](CONTRIBUTING.md)——四条门禁、**一处事实一个出处**、以及"加守卫必须能证明它会红"。没有 CLA，提交即按同一许可授权（Apache-2.0 §5）。
 - **路线图**：不在别处维护。**需求与状态** = [`docs/06-功能开发列表/`](docs/06-功能开发列表/00-台账总览与规范.md)（56 行，`未开工`/`开发中` 均为 0）；**待办** = [`docs/team/human-checkpoints.md`](docs/team/human-checkpoints.md)；**平台边界** = [`docs/05-开发文档/02`](docs/05-开发文档/02-平台能力与边界.md)。
 - **安全**：见 [`SECURITY.md`](SECURITY.md)（私下报告，不要开公开 issue）；**行为准则**：见 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)。

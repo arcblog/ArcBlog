@@ -1,7 +1,7 @@
 # The gates that a plain GitHub runner CAN run, plus the ones that need the ARC dev environment.
 #
 # Two jobs on purpose (2026-10-13):
-#   * `fast`   — 29 of the 33 fast suites. It skips exactly the four that need the ARC **development
+#   * `fast`   — 32 of the 36 fast suites. It skips exactly the four that need the ARC **development
 #                environment** — the `arc` CLI (`artifact-drift`, `i18n`), a RUNNING instance
 #                (`permissions`), or a BUILT `dist/` (`dist-secrets`) — and the run header names them,
 #                so a green CI never looks like a clean sweep of the whole tier. The list and each
@@ -30,6 +30,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout ArcBlog-theme (sibling contract dependency)
+        uses: actions/checkout@v4
+        with:
+          repository: arcblog/ArcBlog-theme
+          path: _deps/ArcBlog-theme
+          persist-credentials: false
+      - name: Put ArcBlog-theme at the documented sibling path
+        run: ln -sfn "$GITHUB_WORKSPACE/_deps/ArcBlog-theme" "$GITHUB_WORKSPACE/../ArcBlog-theme"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -45,6 +53,14 @@ jobs:
     runs-on: [self-hosted, arc]
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout ArcBlog-theme (sibling contract dependency)
+        uses: actions/checkout@v4
+        with:
+          repository: arcblog/ArcBlog-theme
+          path: _deps/ArcBlog-theme
+          persist-credentials: false
+      - name: Put ArcBlog-theme at the documented sibling path
+        run: ln -sfn "$GITHUB_WORKSPACE/_deps/ArcBlog-theme" "$GITHUB_WORKSPACE/../ArcBlog-theme"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -53,7 +69,7 @@ jobs:
         run: npm ci
       - name: AUP DSL validates with no issues
         run: arc dsl validate --json
-      - name: Fast tier (all 33 suites)
+      - name: Fast tier (all 36 suites)
         run: npm test
       - name: Six document volume gates
         run: npm run gate:docs

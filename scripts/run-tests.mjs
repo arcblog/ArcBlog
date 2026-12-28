@@ -81,6 +81,13 @@ export const FAST_TESTS = new Set([
   'arcblog-ledger-tables',
   'arcblog-i18n',
   'arcblog-memory',
+  // Migrated from the former ArcBlogHub: content discovery, theme market and
+  // TBA invoices now run as the node's built-in Network service. These suites
+  // use temporary directories and loopback servers only; they never touch the
+  // ARC instance or a real chain.
+  'arcblog-network-content',
+  'arcblog-network-market',
+  'arcblog-network-payment',
   'arcblog-node-factory-markers',
   'arcblog-node-nft-transfer',
   'arcblog-page-grants',
@@ -181,6 +188,11 @@ const GUARDS = {
   // half (`arcblog-memory-cli.test.mjs`) writes an AUDIT record through AFS, so it
   // is deliberately NOT in FAST_TESTS — it stays live.
   'arcblog-memory': [/^scripts\/lib\/memory\.mjs$/, /^scripts\/arcblog-memory(\.mjs|\.test\.mjs)?$/, /^\.gitignore$/],
+  // The migrated ArcBlogHub feature set shares one server/store/content module;
+  // any change under network/ selects all three fast suites.
+  'arcblog-network-content': [/^network\//, /^scripts\/arcblog-network-content/],
+  'arcblog-network-market': [/^network\//, /^scripts\/arcblog-network-market/],
+  'arcblog-network-payment': [/^network\//, /^scripts\/arcblog-network-payment/],
   'arcblog-node-factory-markers': [/^scripts\/lib\/chain\.mjs$/, /^scripts\/arcblog-node-factory-markers/],
   // ENG-06: static wiring + the confirm gate's zero-chain-call proof. The mock
   // end-to-end half stays live (scripts/arcblog-node-nft.test.mjs).

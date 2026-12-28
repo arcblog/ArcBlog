@@ -11,6 +11,12 @@ version; the git tag carries the release).
 ## [Unreleased]
 
 ### Added
+- **Built-in Network: migrated ArcBlogHub into ArcBlog**: content-source discovery, the CSS-only theme
+  market, preview/upload/download, Ed25519 signed install intents and the opt-in single-merchant TBA
+  invoice flow now live in `network/`. `npm run network` starts the local HTTP service (default
+  `~/.arcblog/network` data) and `npm run network:seed` imports built themes. The new
+  `arcblog-network-{content,market,payment}` fast suites cover the same behaviour plus legacy state/env
+  compatibility. ArcBlogHub is retired as a separate repository; see [`network/README.md`](network/README.md).
 - **DID-bound content signatures and portable public export**: `arcblog-attribution.mjs did` derives
   the `did:abt` controlled by an Ed25519 key; a `did:abt` signer is rejected unless the key derives
   that DID, and verification reports `didBinding`. `arcblog-export.mjs export|verify` produces a
@@ -23,7 +29,7 @@ version; the git tag carries the release).
   guest-readable activation pointer. The existing browser theme bridge applies it under
   `html[data-arcblog-theme="<id>"]` and restores the platform base when the pointer is absent.
   `scripts/arcblog-themes.mjs` provides `list`, `install --package|--link`, `use`, `rollback`, and
-  `status`; authoring lives in `../ArcBlog-theme` and the local market in `../ArcBlogHub`.
+  `status`; authoring lives in `../ArcBlog-theme` and the local market is now `network/`.
 - **Signed theme install intents**: `install --link` now verifies the marketplace's Ed25519
   signature and payload digest before reading a package; `--market-key` pins the expected key id.
   This is still a demo licence, not a chain purchase credential.

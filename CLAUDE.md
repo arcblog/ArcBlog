@@ -234,7 +234,7 @@ node scripts/arcblog-themes.mjs status
 These are also exposed as `npm run themes:list`, `npm run themes:install`,
 `npm run themes:use`, `npm run themes:rollback`, and `npm run themes:status`.
 `ArcBlog-theme` is the sibling authoring project (manifest/tokens/CSS + deterministic
-`.tgz`); `ArcBlogHub` is the sibling local marketplace that emits the install intent.
+`.tgz`); the built-in `network/` service (migrated from the former ArcBlogHub repository) emits the install intent.
 The prototype accepts CSS-only themes and signed demo install intents (Ed25519, optional pinned
 key); it does not verify a chain payment or a chain-issued licence yet.
 ```

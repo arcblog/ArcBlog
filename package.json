@@ -43,6 +43,8 @@
     "themes:use": "node scripts/arcblog-themes.mjs use",
     "themes:rollback": "node scripts/arcblog-themes.mjs rollback",
     "themes:status": "node scripts/arcblog-themes.mjs status",
+    "network": "node network/src/server.mjs",
+    "network:seed": "node network/scripts/seed.mjs",
     "build": "arc blocklet build && npm run scrub:dist-secrets"
   },
   "dependencies": {

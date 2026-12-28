@@ -37,15 +37,14 @@
 
 ## 2. Run it (5 minutes)
 
-ArcBlog is developed as three sibling repositories. From a common parent directory:
+ArcBlog is developed with one sibling repository, ArcBlog-theme. The former ArcBlogHub project now lives inside this repository as the built-in [`network/`](network/README.md) subsystem. From a common parent directory:
 
 ```bash
 git clone https://github.com/arcblog/ArcBlog.git
 git clone https://github.com/arcblog/ArcBlog-theme.git
-git clone https://github.com/arcblog/ArcBlogHub.git
 ```
 
-The theme install flow and ArcBlogHub import/load the sibling `../ArcBlog-theme` contract directly.
+The theme install flow and the built-in Network load the sibling `../ArcBlog-theme` contract directly.
 
 **Prerequisites**: Node (measured here on `v24.14.0`, ESM), the `arc` CLI (measured `2.0.0-beta.50`), and
 a local ARC daemon. `npm install` installs the official SDKs used by the chain/DID operator scripts;
@@ -85,7 +84,7 @@ node scripts/arcblog-query-posts.mjs published --category technology
 
 ### Site themes (theme-host@1 release candidate)
 
-ArcBlog can install a CSS-only site theme from a deterministic `.tgz` or an ArcBlogHub install link.
+ArcBlog can install a CSS-only site theme from a deterministic `.tgz` or a signed install link issued by the built-in Network service.
 The theme library is admin-only AFS data; activation writes
 `/instance/app/arcblog/theme-state/current.json`. The existing browser bridge reads that explicit
 pointer, scopes the theme with `html[data-arcblog-theme="<id>"]`, and falls back to the platform
@@ -101,13 +100,27 @@ npm run themes:rollback
 npm run themes:status
 ```
 
-Append `--instance <name>` to target a named local ARC instance. The sibling projects are
-[ArcBlog-theme](https://github.com/arcblog/ArcBlog-theme) (authoring, validation, deterministic
-packages and reference themes) and [ArcBlogHub](https://github.com/arcblog/ArcBlogHub) (marketplace,
-preview, content discovery, demo order and signed install intent).
-The CLI verifies the marketplace Ed25519 signature and can pin its key with `--market-key`; it does
-not yet verify a chain-purchase credential. `login` is visual emphasis only and does not change
+Append `--instance <name>` to target a named local ARC instance. The sibling authoring project is
+[ArcBlog-theme](https://github.com/arcblog/ArcBlog-theme) (validation, deterministic packages and
+reference themes). Content discovery and the theme marketplace are built in under
+[`network/`](network/README.md); they are no longer a separate repository.
+The CLI verifies the Network service Ed25519 signature and can pin its key with `--market-key`; it
+does not yet verify a chain-purchase credential. `login` is visual emphasis only and does not change
 authentication or content access.
+
+### Built-in Network: content discovery and theme market
+
+The functionality previously released as ArcBlogHub is now part of this repository under `network/`. It is an optional local service built into the node: it reads other ArcBlog posts through guest AFS RPC, shows the theme catalogue/previews, issues Ed25519-signed install intents, and has an opt-in single-merchant TBA invoice path. Each node can run it without installing a separate companion project.
+
+```bash
+cd ../ArcBlog-theme && node bin/arcblog-theme.mjs build
+cd ../ArcBlog
+npm install
+npm run network:seed     # optional: seed themes after building the sibling
+npm run network          # http://127.0.0.1:4310
+```
+
+State defaults to `~/.arcblog/network`; use `ARCBLOG_NETWORK_DATA_DIR` or `--data` to change it. Writing sources/themes uses `ARCBLOG_NETWORK_ADMIN_TOKEN` (required in production); TBA payments are off by default, and `ARCBLOG_URL` registers the first local content source. Full API, configuration and limits: [`network/README.md`](network/README.md). This is a release-candidate local HTTP service, not a hosted platform; by default it listens on loopback and runs separately from the AUP process.
 
 ### Portable public export and DID-bound signatures
 
@@ -172,6 +185,7 @@ docs/team/         the workbench (stage logs + review/verification records — n
 | Read/write permissions | `replicated` in [`blocklet.yaml`](blocklet.yaml) (**the only authoritative gate**; `networkRead` is merely a prefix allowance) | the same + `npm run build` |
 | Public SSR surface / theme | `pages/**`, `.web/**` (a Web Device has **no AFS channel**) | the same |
 | CLI / operations scripts | `scripts/**` (a new test counts as **live** unless it is listed in `FAST_TESTS`) | `npm test`, plus the targeted run below |
+| Built-in Network (discovery + theme market) | `network/**` and `scripts/arcblog-network-*.test.mjs` | `npm test`; `npm run network` for a local run |
 | Chain adapter | `scripts/lib/chain.mjs` (`mock` / `ocap`) | a targeted run + human approval (funds/chain) |
 | Documentation | `docs/0X-*/**` | follow the [charter](docs/README.md) |
 
@@ -206,6 +220,7 @@ pages/          SSR page definitions (/p/en/…, rendered by .route/web)
 .route/         daemon route mounts: / → AUP, /p → SSR
 agents/         Agent Access declarations (the runtime serves /mcp and /p/llms.txt)
 scripts/        operator Node CLIs + node:test suites (the fast tier's whitelist is FAST_TESTS)
+network/        built-in content discovery + theme market HTTP service, UI and tests
 seed/           default settings records (tone / palette / theme)
 dist/           build output (refreshed by npm run build; **a bare arc blocklet build copies keys into dist/**)
 ```
@@ -232,7 +247,8 @@ lives in [Human checkpoints](docs/07-团队与开发规范/04-交接·记录·�
 ## 7. Licence and contributing
 
 - **Licence**: [Apache License 2.0](LICENSE), with [`NOTICE`](NOTICE) and third-party attribution in
-  [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). The upstream platform (ARC daemon, AFS, AUP, the
+  [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). The migrated `network/` subtree keeps its upstream
+  MIT license in [`network/LICENSE`](network/LICENSE). The upstream platform (ARC daemon, AFS, AUP, the
   chain SDKs) is ArcBlock's and keeps its own terms.
 - **Contributing**: read [`CONTRIBUTING.md`](CONTRIBUTING.md) first — the four gates,
   **one authoritative file per fact**, and "a guard must be proven able to fail". There is no CLA:

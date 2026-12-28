@@ -9,7 +9,7 @@ description: "A DID-native publishing space for readable Markdown posts and imag
 # Values are facts about this repository: the git remote, the docs tree, and the
 # package privacy flag in package.json (no LICENSE file exists yet, so the
 # manifest says UNLICENSED rather than inventing a licence).
-logo: logo.svg
+logo: logo.png
 keywords:
   - blocklet
   - did
